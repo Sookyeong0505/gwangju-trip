@@ -103,6 +103,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f);-webkit-text-siz
 .mapwrap.kk #gps{display:block}
 .mapwrap.kk #gps[aria-pressed="true"]{background:#e5484d;border-color:#e5484d;color:#fff}
 .app.kk .here{display:none}
+.mapwrap.kk .leg-key line[stroke-dasharray="6 4"]{stroke-dasharray:none}
 .mek{position:relative}
 .mek i{display:block;width:16px;height:16px;border-radius:50%;background:#e5484d;border:3px solid #fff;box-shadow:0 0 0 6px rgba(229,72,77,.25),0 1px 4px rgba(0,0,0,.4)}
 .mek b{position:absolute;left:20px;top:-2px;font-size:11px;background:#e5484d;color:#fff;padding:2px 6px;border-radius:6px;white-space:nowrap}
@@ -547,6 +548,48 @@ if(window.ResizeObserver){new ResizeObserver(function(){measure();if(KK){KK.map.
 function cv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#1456a6';}
 function toast(t){el.toast.textContent=t;el.toast.style.display='block';setTimeout(function(){el.toast.style.display='none';},4200);}
 function kkClear(){if(!KK)return;KK.ovs.forEach(function(o){o.setMap(null);});KK.ovs=[];KK.pinOvs=[];}
+/* 실제 도로 경로: 택시는 OSRM 자동차 경로, 도보는 OSM 보행 경로를 불러와 그려요. 실패하면 직선으로 보여요. */
+var RT={},PATHS={},rtQueue=[],rtBusy=false;
+try{RT=JSON.parse(localStorage.getItem('gj-rt')||'{}')||{};}catch(e){RT={};}
+function decode6(str){
+  var i=0,lat=0,lon=0,out=[],b,sh,r;
+  while(i<str.length){
+    sh=0;r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5;}while(b>=32);
+    lat+=(r&1)?~(r>>1):(r>>1);
+    sh=0;r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5;}while(b>=32);
+    lon+=(r&1)?~(r>>1):(r>>1);
+    out.push(new kakao.maps.LatLng(lat/1e6,lon/1e6));
+  }
+  return out;
+}
+function rtPump(){
+  if(rtBusy||!rtQueue.length)return;
+  rtBusy=true;
+  var job=rtQueue.shift(),A=S[job.a],B=S[job.b];
+  var base=job.mode==='walk'?'https://routing.openstreetmap.de/routed-foot/route/v1/driving/':'https://router.project-osrm.org/route/v1/driving/';
+  var url=base+A.lon+','+A.lat+';'+B.lon+','+B.lat+'?overview=full&geometries=polyline6';
+  fetch(url).then(function(r){return r.json();}).then(function(j){
+    if(j&&j.code==='Ok'&&j.routes&&j.routes[0]&&j.routes[0].geometry){
+      RT[job.key]=j.routes[0].geometry;
+      try{localStorage.setItem('gj-rt',JSON.stringify(RT));}catch(e){}
+      kkLines();
+    }
+  }).catch(function(){}).then(function(){setTimeout(function(){rtBusy=false;rtPump();},350);});
+}
+function legPath(aid,bid,mode){
+  var A=S[aid],B=S[bid],ll=function(x){return new kakao.maps.LatLng(x.lat,x.lon);};
+  if(mode==='metro'){
+    var pts=[ll(A)];
+    if(aid==='dong'){pts.push(ll(S.acc));}
+    for(var k=METRO.length-1;k>=0;k--){pts.push(new kakao.maps.LatLng(METRO[k][0],METRO[k][1]));}
+    pts.push(ll(B));
+    return pts;
+  }
+  var key=aid+'|'+bid+'|'+mode;
+  if(RT[key]){if(!PATHS[key]){PATHS[key]=decode6(RT[key]);}return PATHS[key];}
+  if(!rtQueue.some(function(q){return q.key===key;})){rtQueue.push({key:key,a:aid,b:bid,mode:mode});rtPump();}
+  return [ll(A),ll(B)];
+}
 function kkLines(){
   if(!KK)return;
   KK.lines.forEach(function(l){l.setMap(null);});KK.lines=[];
@@ -554,7 +597,7 @@ function kkLines(){
   for(i=1;i<seq.length;i++){
     var a=S[seq[i-1].id],b=S[seq[i].id],m=seq[i].leg.mode;
     var hit=selId&&(seq[i].id===selId||seq[i-1].id===selId);
-    var pl=new kakao.maps.Polyline({path:[new kakao.maps.LatLng(a.lat,a.lon),new kakao.maps.LatLng(b.lat,b.lon)],strokeWeight:m==='metro'?6:4,strokeColor:cv(m==='taxi'?'--taxi':m==='metro'?'--metro':'--walk'),strokeOpacity:(!selId||hit)?0.95:0.45,strokeStyle:m==='taxi'?'dash':m==='metro'?'solid':'shortdot'});
+    var pl=new kakao.maps.Polyline({path:legPath(seq[i-1].id,seq[i].id,m),strokeWeight:m==='metro'?6:5,strokeColor:cv(m==='taxi'?'--taxi':m==='metro'?'--metro':'--walk'),strokeOpacity:(!selId||hit)?0.95:0.45,strokeStyle:m==='walk'?'shortdot':'solid'});
     pl.setMap(KK.map);KK.lines.push(pl);
   }
 }
