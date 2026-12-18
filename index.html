@@ -25,13 +25,15 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f);-webkit-text-siz
 
 <style>
 .app{height:100%;display:grid;grid-template-rows:auto auto minmax(210px,38%) 1fr;grid-template-columns:100%;max-width:1080px;margin:0 auto;padding-top:env(safe-area-inset-top);box-sizing:border-box}
-.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 16px 14px;background:var(--accent);color:var(--on-accent);border-radius:0 0 20px 20px;margin-bottom:10px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 14px;background:var(--accent);color:var(--on-accent);border-radius:0 0 20px 20px;margin-bottom:10px}
 .top p{color:rgba(42,36,0,.75)}
 .top h1{color:#2a2400}
 .hbtn{color:#2a2400}
-.invite{display:inline-flex;align-items:center;gap:5px;margin-top:9px;font:700 13px/1 var(--f);padding:9px 14px;border-radius:999px;background:var(--btn);color:var(--btn-ink);text-decoration:none;box-shadow:0 2px 0 rgba(0,0,0,.12)}
-.invite svg{width:15px;height:15px}
-.top h1{margin:0;font-size:19px;line-height:1.25;font-weight:700;text-wrap:balance}
+.hl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.invite{display:inline-flex;align-items:center;gap:5px;margin-top:0;white-space:nowrap;font:700 13px/1 var(--f);padding:9px 14px;border-radius:999px;background:var(--btn);color:var(--btn-ink);text-decoration:none;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.invite svg{width:16px;height:16px;flex:none}
+.invite .hrt{width:14px;height:14px}
+.top h1{margin:0;font-size:27px;line-height:1.25;font-weight:700;text-wrap:balance}
 .top p{margin:2px 0 0;font-size:13px}
 .tools{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .hbtn{font:700 12px/1.2 var(--f);padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--on-accent);cursor:pointer}
@@ -40,16 +42,15 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f);-webkit-text-siz
 .when.live{background:var(--btn);color:var(--btn-ink)}
 </style>
 <header class="top">
-  <div>
+  <div class="hl">
     <h1>광주 나들이</h1>
-    <a class="invite" href="https://thegoodday.kr/card/4169fdacad" target="_blank" rel="noopener noreferrer">✉소현이 청첩장❤</a>
+    <a class="invite" href="https://thegoodday.kr/card/4169fdacad" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>소현이 청첩장</span><svg class="hrt" viewBox="0 0 24 24" fill="#e5484d" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.800-8 11-8 11z"/></svg></a>
   </div>
   <div class="tools">
-    <button class="hbtn" id="listbtn" type="button" aria-pressed="false">지도 숨기기</button>
     <button class="when" id="when" type="button">D-2</button>
   </div>
 </header>
-<button class="mapopen" id="mapopen" type="button" aria-label="지도 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><b>&gt;&gt;</b></button>
+<button class="mapopen" id="mapopen" type="button" aria-label="지도 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><b>&gt;&gt;</b><span>지도</span></button>
 
 <style>
 .tabs{padding:0 16px 8px}
@@ -112,6 +113,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f);-webkit-text-siz
 .mek b{position:absolute;left:20px;top:-2px;font-size:11px;background:#e5484d;color:#fff;padding:2px 6px;border-radius:6px;white-space:nowrap}
 </style>
 <section class="mapwrap" id="map" aria-label="지도">
+  <button class="maphide" id="maphide" type="button" aria-label="지도 숨기기"><b>&lt;&lt;</b><span>지도</span></button>
   <div id="kmap"></div>
   <svg id="svg" role="img" aria-label="일정 장소를 잇는 약식 지도"></svg>
   <div class="pins" id="pins"></div>
@@ -173,8 +175,12 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f);-webkit-text-siz
 .app.nomap .mapwrap{transform:translateX(-110%);opacity:0;visibility:hidden;pointer-events:none;border-width:0;transition:transform .35s ease,height .35s ease,margin .35s ease,opacity .35s ease,visibility 0s .35s}
 .mapopen{position:fixed;left:0;top:46%;z-index:40;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 9px 10px 7px;border:1px solid #e3c800;border-left:0;border-radius:0 16px 16px 0;background:var(--accent);color:var(--on-accent);box-shadow:2px 3px 10px rgba(60,50,0,.3);cursor:pointer;font-family:var(--f);transform:translate(-110%,-50%);transition:transform .35s ease;visibility:hidden}
 .mapopen svg{width:24px;height:24px}
+.mapopen span{font-size:12px;font-weight:700;line-height:1}
 .mapopen b{font-size:14px;line-height:1;letter-spacing:-1px}
 .app.nomap .mapopen{transform:translate(0,-50%);visibility:visible}
+.maphide{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px 10px 5px;border:1px solid #e3c800;border-left:0;border-radius:0 14px 14px 0;background:var(--accent);color:var(--on-accent);font:700 12px/1 var(--f);cursor:pointer;box-shadow:2px 2px 8px rgba(60,50,0,.25)}
+.maphide b{font-size:13px;letter-spacing:-1px}
+.maphide:focus-visible{outline:3px solid var(--accent-ink);outline-offset:2px}
 .mapopen:focus-visible{outline:3px solid var(--accent-ink);outline-offset:2px}
 
 @media (min-width:860px){
@@ -190,9 +196,9 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f);-webkit-text-siz
  html,body{height:auto;min-height:100%}
  .app{display:block;height:auto;min-height:100%;padding-bottom:env(safe-area-inset-bottom)}
  .top{padding:12px 14px 12px;margin-bottom:8px;border-radius:0 0 18px 18px}
- .top h1{font-size:18px}
+ .top h1{font-size:25px}
  .top p{font-size:12.5px}
- .invite{margin-top:8px;padding:8px 12px;font-size:12.5px}
+ .invite{margin-top:0;padding:8px 11px;font-size:12.5px}
  .tabs{padding:0 12px 6px}
  .seg button{padding:7px 4px;font-size:13.5px}
  .seg button small{font-size:11px}
@@ -306,7 +312,7 @@ function compute(){
 }
 
 var C=null,selId='',nowId='';
-var el={app:document.getElementById('app'),map:document.getElementById('map'),svg:document.getElementById('svg'),pins:document.getElementById('pins'),me:document.getElementById('me'),scale:document.getElementById('scale'),tl:document.getElementById('tl'),list:document.getElementById('list'),when:document.getElementById('when'),sum:document.getElementById('sum'),listbtn:document.getElementById('listbtn'),layerbtn:document.getElementById('layerbtn'),toast:document.getElementById('toast')};
+var el={app:document.getElementById('app'),map:document.getElementById('map'),svg:document.getElementById('svg'),pins:document.getElementById('pins'),me:document.getElementById('me'),scale:document.getElementById('scale'),tl:document.getElementById('tl'),list:document.getElementById('list'),when:document.getElementById('when'),sum:document.getElementById('sum'),layerbtn:document.getElementById('layerbtn'),toast:document.getElementById('toast')};
 var W=360,H=240,view={cx:6000,cy:3000,z:0.03},raf=0,pinEls=[],groups=[],spEls=[];
 var KK=null,KEY='bfd9f9363a9df60b7c5fe4b5bf51fbc2';
 function pkey(s){return s.lat+','+s.lon;}
@@ -472,9 +478,7 @@ function refresh(fit,ms){
 }
 function applyChrome(){
   el.app.classList.toggle('nomap',!st.map);
-  el.listbtn.setAttribute('aria-pressed',st.map?'false':'true');
-  el.listbtn.textContent=st.map?'지도 숨기기':'지도 보기';
-  el.map.setAttribute('aria-hidden',st.map?'false':'true');
+    el.map.setAttribute('aria-hidden',st.map?'false':'true');
   if(st.map){el.map.removeAttribute('inert');}else{el.map.setAttribute('inert','');}
   el.layerbtn.setAttribute('aria-pressed',st.saved?'true':'false');
   document.getElementById('tab1').setAttribute('aria-selected',st.plan==='1'?'true':'false');
@@ -508,7 +512,7 @@ function toggleMap(){
   st.map=!st.map;applyChrome();persist();
   if(st.map){setTimeout(function(){measure();if(KK){KK.map.relayout();}draw();if(selId){select(selId,false);}else{fitAll(0);}},380);}
 }
-el.listbtn.addEventListener('click',toggleMap);
+document.getElementById('maphide').addEventListener('click',toggleMap);
 document.getElementById('mapopen').addEventListener('click',toggleMap);
 el.layerbtn.addEventListener('click',function(){
   st.saved=!st.saved;applyChrome();persist();
