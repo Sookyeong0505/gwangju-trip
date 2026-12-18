@@ -626,6 +626,20 @@ function gpsToggle(){
   },function(){gpsId=null;btn.setAttribute('aria-pressed','false');toast('위치를 가져오지 못했어요. 브라우저의 위치 권한을 허용해 주세요.');},{enableHighAccuracy:true,maximumAge:10000,timeout:15000});
 }
 document.getElementById('gps').addEventListener('click',function(){if(KK){gpsToggle();}});
+function stationDebug(){
+  if(location.search.indexOf('stdbg=1')<0||!kakao.maps.services)return;
+  var names=['문화전당역','금남로4가역','금남로5가역','양동시장역','돌고개역','농성역','화정역','쌍촌역','운천역','상무역','김대중컨벤션센터역','공항역','송정공원역','광주송정역'],out={},pre=document.createElement('pre');
+  pre.id='stdbg';pre.style.cssText='position:fixed;left:0;bottom:0;right:0;z-index:99;background:#fff;font-size:11px;margin:0;padding:4px;max-height:40%;overflow:auto';document.body.appendChild(pre);
+  var ps=new kakao.maps.services.Places();
+  names.forEach(function(n){
+    ps.keywordSearch(n+' 1호선',function(d,st){
+      var r=null;
+      if(st==='OK'){for(var i=0;i<d.length;i++){if(d[i].category_group_code==='SW8'&&d[i].place_name.indexOf(n.replace('역',''))===0){r=d[i];break;}}}
+      out[n]=r?[+r.y,+r.x,r.place_name]:('none:'+st);
+      pre.textContent='ST '+JSON.stringify(out);
+    },{location:new kakao.maps.LatLng(35.15,126.86),radius:15000});
+  });
+}
 function initKK(){
   try{
     var f=S.song,map=new kakao.maps.Map(document.getElementById('kmap'),{center:new kakao.maps.LatLng(f.lat,f.lon),level:6});
@@ -634,13 +648,14 @@ function initKK(){
     map.relayout();
     refresh(true,0);
     if(nowId){select(nowId,false);}
+    stationDebug();
   }catch(e){KK=null;el.map.classList.remove('kk');el.app.classList.remove('kk');kkFail('초기화 오류: '+(e&&e.message?e.message:e));}
 }
 function kkFail(why){toast('카카오 지도를 불러오지 못해 약식 지도로 보여요. ('+why+')');try{console.error('kakao map',why);}catch(x){}}
 function loadKakao(){
   if(window.kakao&&window.kakao.maps&&window.kakao.maps.load){window.kakao.maps.load(initKK);return;}
   var sc=document.createElement('script');
-  sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+KEY+'&autoload=false';
+  sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+KEY+'&autoload=false&libraries=services';
   sc.async=true;
   sc.onload=function(){try{window.kakao.maps.load(initKK);}catch(e){kkFail('SDK 오류: '+e.message);}};
   sc.onerror=function(){kkFail('SDK 스크립트 로드 실패');};
