@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>광주 나들이</title>
+<meta name="claude:search" content="12월 20일 광주 결혼식 날의 하루 일정표입니다. 위쪽 약식 지도와 아래 시간표를 함께 보고, 시간표를 누르면 지도가 그 장소로 이동합니다. 일정마다 체크해서 넣고 뺄 수 있고, 이동 시간과 택시 예상 요금이 다시 계산됩니다. 눈 오는 날을 위한 두 가지 오후 코스가 있는 모바일 여행 일정 앱입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{ /* layout: header, plan tabs, map on top, scrolling timetable below; desktop splits map | list; list can be hidden */
+--bg:#eef2f6;--surface:#fff;--ink:#16202b;--muted:#586675;--line:#d3dce6;--accent:#1456a6;--accent-weak:#d9e6f7;
+--taxi:#8f4d00;--taxi-bg:#fdecd0;--metro:#0b7a4a;--metro-bg:#d6f0e3;--walk:#4d5967;--walk-bg:#e3e8ee;--map:#e5ecf2;--grid:#cdd8e3;--warn:#b42318;--warn-bg:#fde7e4;--saved:#0f8a5f;
+--f:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f161d;--surface:#18222c;--ink:#e8eef4;--muted:#9aa8b6;--line:#2b3947;--accent:#6aa7ee;--accent-weak:#1c3149;--taxi:#f0b565;--taxi-bg:#3a2a12;--metro:#5fd39b;--metro-bg:#12342a;--walk:#aab5c1;--walk-bg:#26313c;--map:#16212b;--grid:#24323f;--warn:#ff9b90;--warn-bg:#3d1b18;--saved:#4fd1a1;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f161d;--surface:#18222c;--ink:#e8eef4;--muted:#9aa8b6;--line:#2b3947;--accent:#6aa7ee;--accent-weak:#1c3149;--taxi:#f0b565;--taxi-bg:#3a2a12;--metro:#5fd39b;--metro-bg:#12342a;--walk:#aab5c1;--walk-bg:#26313c;--map:#16212b;--grid:#24323f;--warn:#ff9b90;--warn-bg:#3d1b18;--saved:#4fd1a1;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<style>
+.app{height:100%;display:grid;grid-template-rows:auto auto minmax(210px,38%) 1fr;grid-template-columns:100%;max-width:1080px;margin:0 auto;padding-top:env(safe-area-inset-top);box-sizing:border-box}
+.app.nolist{grid-template-rows:auto auto 1fr}
+.app.nolist .list{display:none}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 16px 8px}
+.top h1{margin:0;font-size:19px;line-height:1.25;font-weight:700;text-wrap:balance}
+.top p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.tools{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.hbtn{font:700 12px/1.2 var(--f);padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--accent);cursor:pointer}
+.hbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.when{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--accent-weak);color:var(--accent);text-align:center;line-height:1.3;border:0;font-family:inherit;max-width:170px;cursor:pointer}
+.when.live{background:var(--accent);color:#fff}
+</style>
+<header class="top">
+  <div>
+    <h1>광주 나들이</h1>
+    <p>12월 20일 (일) · 이준학, 이소현 결혼식 12:30</p>
+  </div>
+  <div class="tools">
+    <button class="hbtn" id="listbtn" type="button" aria-pressed="true">일정표 숨기기</button>
+    <button class="when" id="when" type="button">D-2</button>
+  </div>
+</header>
+
+<style>
+.tabs{padding:0 16px 8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.seg button{font-family:inherit;border:0;background:transparent;color:var(--muted);border-radius:9px;padding:8px 6px;font-size:14px;font-weight:700;line-height:1.25;cursor:pointer}
+.seg button small{display:block;font-weight:400;font-size:11.5px;margin-top:1px}
+.seg button[aria-selected="true"]{background:var(--accent);color:#fff}
+.seg button:focus-visible,.stop:focus-visible,.pin:focus-visible,.ctl button:focus-visible,.chip:focus-visible,.act a:focus-visible,.act button:focus-visible,.when:focus-visible,.hbtn:focus-visible,.layerbtn:focus-visible,.chk input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.snow{margin:6px 2px 0;font-size:12.5px;color:var(--muted)}
+</style>
+<nav class="tabs" aria-label="오후 코스 선택">
+  <div class="seg" role="tablist">
+    <button type="button" role="tab" id="tab1" data-plan="1" aria-selected="true">1안 광주역<small>눈이 약하거나 그치면</small></button>
+    <button type="button" role="tab" id="tab2" data-plan="2" aria-selected="false">2안 문화전당<small>눈이 오면 실내 중심</small></button>
+  </div>
+  <p class="snow">결혼식 뒤에는 챔피언스필드에서 사진을 찍고, 날씨를 보고 1안과 2안 중에 골라요. 12/18 예보는 눈 80%예요.</p>
+</nav>
+
+<style>
+.mapwrap{position:relative;margin:0 16px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--map);touch-action:none;min-height:0}
+.app.nolist .mapwrap{margin-bottom:16px}
+.mapwrap svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pins{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;border:2px solid #fff;background:var(--accent);color:#fff;font:700 12px/1 var(--f);min-width:26px;height:26px;padding:0 6px;border-radius:13px;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.pin .tag{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:12px;font-weight:500;padding:4px 8px;border-radius:8px;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.pin.sel{z-index:5;height:32px;min-width:32px;font-size:14px;border-radius:16px;box-shadow:0 0 0 4px var(--accent-weak),0 2px 6px rgba(0,0,0,.4)}
+.pin.sel .tag{display:block}
+.pin.now::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--accent);animation:ping 1.6s ease-out infinite}
+@keyframes ping{from{transform:scale(.6);opacity:1}to{transform:scale(1.4);opacity:0}}
+.sp{position:absolute;left:0;top:0;pointer-events:auto;width:22px;height:22px;padding:0;border:2px solid #fff;border-radius:5px;background:var(--saved);box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer;color:#fff;font:700 11px/1 var(--f)}
+.sp .tag{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:12px;font-weight:500;padding:4px 8px;border-radius:8px;white-space:nowrap}
+.sp:focus .tag,.sp:hover .tag{display:block}
+.me{position:absolute;left:0;top:0;pointer-events:none;display:none;z-index:6}
+.me i{display:block;width:16px;height:16px;border-radius:50%;background:#e5484d;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.me b{position:absolute;left:20px;top:-2px;font-size:11px;background:#e5484d;color:#fff;padding:2px 6px;border-radius:6px;white-space:nowrap}
+.ctl{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:6px}
+.ctl button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 18px/1 var(--f);cursor:pointer;padding:0}
+.ctl button.fit{font-size:11px}
+.layerbtn{position:absolute;top:8px;left:8px;font:700 12px/1.2 var(--f);padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:6px}
+.layerbtn i{width:10px;height:10px;border-radius:3px;background:var(--saved);display:block}
+.layerbtn[aria-pressed="true"]{background:var(--saved);border-color:var(--saved);color:#fff}
+.layerbtn[aria-pressed="true"] i{background:#fff}
+.toast{position:absolute;left:8px;top:48px;max-width:calc(100% - 64px);background:var(--ink);color:var(--bg);font-size:12.5px;line-height:1.45;padding:8px 10px;border-radius:10px;display:none;z-index:8}
+.leg-key{position:absolute;left:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--muted);background:color-mix(in srgb,var(--surface) 88%,transparent);padding:4px 8px;border-radius:8px;max-width:calc(100% - 110px)}
+.leg-key span{display:inline-flex;align-items:center;gap:4px}
+.leg-key svg{position:static;width:20px;height:6px}
+.scale{position:absolute;right:8px;bottom:8px;font-size:11px;color:var(--muted);text-align:right}
+.scale i{display:block;height:5px;border:2px solid var(--muted);border-top:0;margin-top:2px;margin-left:auto}
+</style>
+<section class="mapwrap" id="map" aria-label="약식 지도">
+  <svg id="svg" role="img" aria-label="일정 장소를 잇는 약식 지도"></svg>
+  <div class="pins" id="pins"></div>
+  <div class="me" id="me"><i></i><b>나</b></div>
+  <button type="button" class="layerbtn" id="layerbtn" aria-pressed="false"><i></i>네이버 저장 장소</button>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="ctl">
+    <button type="button" id="zin" aria-label="확대">+</button>
+    <button type="button" id="zout" aria-label="축소">−</button>
+    <button type="button" id="fit" class="fit" aria-label="전체 보기">전체</button>
+  </div>
+  <div class="leg-key" aria-hidden="true">
+    <span><svg viewBox="0 0 20 6"><line x1="0" y1="3" x2="20" y2="3" stroke="var(--taxi)" stroke-width="2.5" stroke-dasharray="6 4"/></svg>택시</span>
+    <span><svg viewBox="0 0 20 6"><line x1="0" y1="3" x2="20" y2="3" stroke="var(--metro)" stroke-width="3.5"/></svg>지하철</span>
+    <span><svg viewBox="0 0 20 6"><line x1="1" y1="3" x2="19" y2="3" stroke="var(--walk)" stroke-width="2.5" stroke-dasharray="1 4" stroke-linecap="round"/></svg>도보</span>
+    <span>약식 지도, 위치는 대략</span>
+  </div>
+  <div class="scale" id="scale"></div>
+</section>
+
+<style>
+.list{overflow:auto;padding:12px 16px calc(28px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sum{display:grid;gap:3px;padding:10px 12px;border-radius:12px;background:var(--accent-weak);margin-bottom:12px;font-size:13px;line-height:1.45}
+.sum b{font-size:15px}
+.sum.warn{background:var(--warn-bg);color:var(--warn)}
+.tl{list-style:none;margin:0;padding:0}
+.leg{margin:0 0 0 27px;padding:6px 0 6px 18px;border-left:2px dashed var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:0;font:500 13px/1.2 var(--f);padding:5px 10px;border-radius:999px;cursor:pointer;text-align:left}
+.chip.taxi{background:var(--taxi-bg);color:var(--taxi)}
+.chip.metro{background:var(--metro-bg);color:var(--metro)}
+.chip.walk{background:var(--walk-bg);color:var(--walk)}
+.chip svg{flex:none}
+.leg small{font-size:12px;color:var(--muted)}
+.stop{display:grid;grid-template-columns:58px 1fr;gap:10px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;cursor:pointer;position:relative}
+.stop.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-weak)}
+.stop.off{opacity:.62;cursor:default;margin:8px 0}
+.stop.off h3{text-decoration:line-through}
+.tm{font-variant-numeric:tabular-nums}
+.tm b{display:block;font-size:17px;line-height:1.2}
+.tm small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.ttl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-right:64px}
+.ttl h3{margin:0;font-size:16px;line-height:1.3;font-weight:700}
+.n{flex:none;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--accent);color:#fff;font:700 12px/22px var(--f);text-align:center;box-sizing:border-box}
+.stop.off .n{background:var(--walk)}
+.nowb{display:none;font-size:11px;font-weight:700;color:#fff;background:var(--accent);padding:2px 7px;border-radius:999px}
+.stop.now .nowb{display:inline-block}
+.chk{position:absolute;top:10px;right:10px;display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);cursor:pointer;padding:4px 2px}
+.chk input{width:20px;height:20px;margin:0;accent-color:var(--accent);cursor:pointer}
+.chk.fixed{cursor:default;font-size:12px}
+.pl{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+.nt{margin:6px 0 0;font-size:14px;line-height:1.55}
+.act{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.act a,.act button{font:500 13px/1 var(--f);padding:8px 11px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--accent);text-decoration:none;cursor:pointer}
+.act button[aria-pressed="true"]{background:#e5484d;border-color:#e5484d;color:#fff}
+.sec{margin:20px 2px 8px;font-size:14px;font-weight:700}
+.notes{margin:0;padding-left:18px;font-size:13px;line-height:1.7;color:var(--muted)}
+@media (min-width:860px){
+ .app{grid-template-rows:auto auto 1fr;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:8px}
+ .app.nolist{grid-template-columns:100%}
+ .top,.tabs{grid-column:1 / -1}
+ .mapwrap{grid-row:3;grid-column:1;margin:0 0 16px 16px}
+ .app.nolist .mapwrap{margin:0 16px 16px}
+ .list{grid-row:3;grid-column:2}
+}
+</style>
+<main class="list" id="list" aria-label="시간표">
+  <div class="sum" id="sum"></div>
+  <ol class="tl" id="tl"></ol>
+  <h2 class="sec">알아두기</h2>
+  <ul class="notes">
+    <li>카드의 체크를 풀면 그 일정이 빠지고, 이동 시간과 요금, 시각이 다시 계산돼요. 송정역 합류, 결혼식, 배웅은 고정이에요.</li>
+    <li>이동 시간과 택시 요금은 어림값이에요. 눈이 오면 시간이 더 걸리고, 실제 요금은 미터기에 따라요.</li>
+    <li>친구들 열차는 17:29 출발이에요. 송정역에는 17:10까지 도착해요.</li>
+    <li>이 지도는 약식이라 길은 나오지 않아요. 카카오맵 버튼을 누르면 실제 지도와 길찾기가 열려요.</li>
+    <li>"여기 있어요"를 누르면 지도에 내 위치 표시가 붙어요. 이 기기에만 저장돼요.</li>
+  </ul>
+</main>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+var DAY='2026-12-20';
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var ICON={
+ taxi:'<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11h.5A1.5 1.5 0 0 1 21 12.5V17h-2v1.5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1V17H8v1.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V17H3v-4.5A1.5 1.5 0 0 1 4.5 11H5zm2.2 0h9.6l-1-3H8.2l-1 3zM6.5 14a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm11 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>',
+ metro:'<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3l1.5 2h-2.3L15 18H9l-1.2 2H5.5L7 18a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm0 2a1 1 0 0 0-1 1v3h12V6a1 1 0 0 0-1-1H7zm-1 6v4a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-4H6zm2 1.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm8 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>',
+ walk:'<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M13.5 5.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3A7.3 7.3 0 0 0 19 14v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7z"/></svg>'
+};
+var MODE={taxi:'택시',metro:'도보와 지하철',walk:'도보'};
+
+/* 장소 데이터. 좌표는 대략의 위치예요. fixed 는 뺄 수 없는 일정이에요. */
+var S={
+ song:{fixed:1,title:'광주송정역 합류',short:'광주송정역',place:'광주송정역',addr:'광산구 송정동',lat:35.1377,lon:126.7910,q:'광주송정역',
+  note:'세 명이 각자 도착해 역에서 만나요. 도착은 09:51, 10:29, 11:00쯤이에요. 먼저 온 사람은 역 근처 카페에서 기다려요.'},
+ mkt:{dur:40,title:'1913송정역시장 구경',short:'1913송정역시장',place:'1913송정역시장',addr:'광산구 송정로8번길 13',lat:35.1391,lon:126.7919,q:'1913송정역시장',
+  note:'역 건너편 전통시장이에요. 11시에 열어요. 예식장에 뷔페가 있으니 간식만 가볍게 먹어요.'},
+ wed:{fixed:1,title:'결혼식',short:'웨딩그룹 위더스 광주',place:'웨딩그룹 위더스 광주 3층 아모르홀',addr:'서구 죽봉대로 153',lat:35.1597,lon:126.8783,q:'웨딩그룹 위더스 광주',
+  note:'12:00쯤 도착해요. 결혼식은 12:30에 시작해요. 식사까지 하고 13:50쯤 택시로 나가요.'},
+ champ:{dur:30,title:'광주기아챔피언스필드 사진',short:'챔피언스필드',place:'광주기아챔피언스필드',addr:'북구 서림로 10',lat:35.1681,lon:126.8891,q:'광주기아챔피언스필드',
+  note:'외관과 포토존에서 사진을 찍어요. 비시즌이라 경기장 안은 못 들어갈 수 있어요. 여기서 하늘을 보고 1안과 2안 중에 골라요.'},
+ chang1:{dur:30,title:'창억떡 중흥동 본점',short:'창억떡 중흥동 본점',place:'창억떡 중흥동 본점',addr:'북구 경열로 242 · 매일 06:30~21:00',lat:35.1706,lon:126.9117,q:'창억떡집 중흥본점',
+  note:'호박인절미는 오후에 품절될 수 있어요. 줄이 길면 30분 안에 정리해요. 못 사면 송정역 근처 편의점에 파는 곳이 있다고 해요. 재고는 가서 확인해요.'},
+ gj:{dur:25,title:'광주역 일대 산책',short:'광주역',place:'광주역 광장, 푸른길 공원',addr:'북구 중흥동 일대',lat:35.1655,lon:126.9115,q:'광주역',
+  note:'광주역 광장과 푸른길 공원, 중흥동 골목을 걸어요. 눈이 오면 짧게 돌아요.'},
+ cafe:{dur:30,title:'송정역 근처 카페',short:'코코블루',place:'코코블루',addr:'광산구 광산로 82 · 11:00~22:00 · 월요일 휴무',lat:35.1390,lon:126.7935,q:'코코블루 광주 광산로',
+  note:'친구들 열차 시간까지 쉬어요. 영업 여부는 가기 전에 한 번 확인해요.'},
+ dong:{dur:25,title:'창억떡 동명점',short:'창억떡 동명점',place:'창억떡 동명점',addr:'동구 동계천로 170 · 문화전당역 4번 출구에서 약 900m',lat:35.1530,lon:126.9290,q:'창억떡집 동명점',
+  note:'2안에서는 이곳에서 떡을 사요. 영업시간이 자료마다 달라서 가기 전에 확인해요. 오후에는 품절될 수 있어요.'},
+ acc:{dur:60,title:'국립아시아문화전당',short:'국립아시아문화전당',place:'국립아시아문화전당(ACC)',addr:'동구 문화전당로 38 · 일요일 18:00까지, 월요일 휴관',lat:35.1467,lon:126.9201,q:'국립아시아문화전당',
+  note:'5·18민주광장을 10분 둘러보고 문화정보원 상설전 《길 위의 노마드》(무료)를 봐요. 실내라 눈 오는 날에 좋아요.'},
+ see:{fixed:1,title:'송정역에서 친구 배웅',short:'광주송정역',place:'광주송정역',addr:'광산구 송정동',lat:35.1377,lon:126.7910,q:'광주송정역',
+  note:'17:29 열차를 타는 친구들을 배웅해요. 17:10까지 도착하면 여유가 있어요.'}
+};
+var PLANS={
+ '1':['song','mkt','wed','champ','chang1','gj','cafe','see'],
+ '2':['song','mkt','wed','champ','dong','acc','see']
+};
+var SAVED=[]; /* 네이버 저장 장소: {name,lat,lon} 형태로 넣으면 지도에 표시돼요. */
+var METRO=[[35.1377,126.7910],[35.1392,126.8097],[35.1522,126.8484],[35.1558,126.8814],[35.1479,126.9195]];
+var LABELS=[['상무지구',35.1522,126.8484,-6,-14],['유스퀘어',35.1611,126.8795,10,-22],['금남로·충장로',35.1498,126.9135,-86,16]];
+var DEADLINE=1030,TRAIN=1049; /* 17:10, 17:29 */
+
+function X(lon){return (lon-126.78)*91000;}
+function Y(lat){return (35.18-lat)*110950;}
+function pt(s){return {x:X(s.lon),y:Y(s.lat)};}
+function toMin(h,m){return h*60+m;}
+function fmt(n){var h=Math.floor(n/60),m=n%60;return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;}
+function ceil5(n){return Math.ceil(n/5)*5;}
+function hav(a,b){var dx=(b.lon-a.lon)*91,dy=(b.lat-a.lat)*111;return Math.sqrt(dx*dx+dy*dy);}
+function won(c){return (Math.round(c/500)*500).toLocaleString('ko-KR')+'원';}
+function manwon(c){return (Math.round(c/1000)/10).toFixed(1)+'만원';}
+function kakaoSearch(q){return 'https://map.kakao.com/link/search/'+encodeURIComponent(q);}
+function kakaoTo(s){return 'https://map.kakao.com/link/to/'+encodeURIComponent(s.short)+','+s.lat+','+s.lon;}
+
+/* 이동 시간과 요금 어림값 */
+function leg(a,b){
+  var A=S[a],B=S[b],d=hav(A,B);
+  if(b==='see'&&(a==='acc'||a==='dong')){return {mode:'metro',min:a==='acc'?40:45,cost:1550};}
+  if(d<0.8){return {mode:'walk',min:Math.max(5,ceil5(d*1.3*1000/75)),cost:0};}
+  var road=d*1.35;
+  return {mode:'taxi',min:Math.max(10,ceil5(3+road*1.5)),cost:Math.round((4800+Math.max(0,road-2)*750)/100)*100};
+}
+
+var st={plan:'1',off:{},me:'',saved:false,list:true};
+
+/* 체크 상태에 맞춰 시간표를 다시 계산해요 */
+function compute(){
+  var rows=PLANS[st.plan].map(function(id){return {id:id,on:!!S[id].fixed||!st.off[id]};});
+  var seq=rows.filter(function(r){return r.on;});
+  var hasMkt=seq.some(function(r){return r.id==='mkt';});
+  var t=0,taxi=0,arrival=0;
+  seq.forEach(function(r,i){
+    var prev=i>0?seq[i-1]:null;
+    if(prev){r.leg=leg(prev.id,r.id);r.legFrom=prev.end;if(r.leg.mode==='taxi'){taxi+=r.leg.cost;}}
+    if(r.id==='song'){r.start=toMin(10,29);r.end=hasMkt?toMin(11,0):toMin(11,40);}
+    else if(r.id==='mkt'){r.start=toMin(11,0);r.end=toMin(11,40);}
+    else if(r.id==='wed'){r.start=toMin(12,0);r.end=toMin(13,50);t=r.end;}
+    else if(r.id==='see'){t=ceil5(t+r.leg.min);r.start=t;r.end=TRAIN;arrival=t;}
+    else{t=ceil5(t+r.leg.min);r.start=t;r.end=t+S[r.id].dur;t=r.end;}
+  });
+  return {rows:rows,seq:seq,taxi:taxi,arrival:arrival};
+}
+
+var C=null,selId='',nowId='';
+var el={app:document.getElementById('app'),map:document.getElementById('map'),svg:document.getElementById('svg'),pins:document.getElementById('pins'),me:document.getElementById('me'),scale:document.getElementById('scale'),tl:document.getElementById('tl'),list:document.getElementById('list'),when:document.getElementById('when'),sum:document.getElementById('sum'),listbtn:document.getElementById('listbtn'),layerbtn:document.getElementById('layerbtn'),toast:document.getElementById('toast')};
+var W=360,H=240,view={cx:6000,cy:3000,z:0.03},raf=0,pinEls=[],groups=[],spEls=[];
+function pkey(s){return s.lat+','+s.lon;}
+
+/* ---------- 지도 ---------- */
+function proj(x,y){return [(x-view.cx)*view.z+W/2,(y-view.cy)*view.z+H/2];}
+function draw(){
+  var z=view.z,out='',x0=view.cx-W/2/z,x1=view.cx+W/2/z,y0=view.cy-H/2/z,y1=view.cy+H/2/z,i,p;
+  var steps=[250,500,1000,2000,5000],step=5000;
+  for(i=0;i<steps.length;i++){if(steps[i]*z>=60){step=steps[i];break;}}
+  var gx,gy;
+  for(gx=Math.ceil(x0/step)*step;gx<x1;gx+=step){p=proj(gx,0)[0];out+='<line x1="'+p+'" y1="0" x2="'+p+'" y2="'+H+'" stroke="var(--grid)" stroke-width="1"/>';}
+  for(gy=Math.ceil(y0/step)*step;gy<y1;gy+=step){p=proj(0,gy)[1];out+='<line x1="0" y1="'+p+'" x2="'+W+'" y2="'+p+'" stroke="var(--grid)" stroke-width="1"/>';}
+  var mp=METRO.map(function(m){var a=proj(X(m[1]),Y(m[0]));return a[0].toFixed(1)+','+a[1].toFixed(1);}).join(' ');
+  out+='<polyline points="'+mp+'" fill="none" stroke="var(--metro)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".22"/>';
+  var mm=proj(X(METRO[2][1]),Y(METRO[2][0]));
+  out+='<text x="'+(mm[0]+8)+'" y="'+(mm[1]+22)+'" font-size="11" fill="var(--metro)" opacity=".9">도시철도 1호선</text>';
+  LABELS.forEach(function(l){var a=proj(X(l[2]),Y(l[1]));out+='<text x="'+(a[0]+l[3])+'" y="'+(a[1]+l[4])+'" font-size="11" fill="var(--muted)">'+l[0]+'</text>';});
+  var seq=C?C.seq:[];
+  for(i=1;i<seq.length;i++){
+    var a=pt(S[seq[i-1].id]),b=pt(S[seq[i].id]),m=seq[i].leg.mode,pa=proj(a.x,a.y),pb=proj(b.x,b.y);
+    var sty=m==='taxi'?'stroke="var(--taxi)" stroke-width="3" stroke-dasharray="8 6"':m==='metro'?'stroke="var(--metro)" stroke-width="4.5"':'stroke="var(--walk)" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"';
+    var hit=selId&&(seq[i].id===selId||seq[i-1].id===selId);
+    out+='<line x1="'+pa[0]+'" y1="'+pa[1]+'" x2="'+pb[0]+'" y2="'+pb[1]+'" '+sty+' opacity="'+((!selId||hit)?1:.45)+'"/>';
+  }
+  el.svg.innerHTML=out;
+  groups.forEach(function(g,gi){var a=proj(g.x,g.y);pinEls[gi].style.transform='translate('+a[0].toFixed(1)+'px,'+a[1].toFixed(1)+'px) translate(-50%,-50%)';});
+  SAVED.forEach(function(s,si){if(spEls[si]){var a=proj(X(s.lon),Y(s.lat));spEls[si].style.transform='translate('+a[0].toFixed(1)+'px,'+a[1].toFixed(1)+'px) translate(-50%,-50%)';}});
+  var mk=st.me?groups.filter(function(g){return g.k===st.me;})[0]:null;
+  if(mk){var c=proj(mk.x,mk.y);el.me.style.display='block';el.me.style.transform='translate('+(c[0]+14).toFixed(1)+'px,'+(c[1]+10).toFixed(1)+'px)';}else{el.me.style.display='none';}
+  var nice=[100,200,500,1000,2000,5000,10000],len=1000;
+  for(i=0;i<nice.length;i++){if(nice[i]*z>=50){len=nice[i];break;}}
+  el.scale.innerHTML=(len>=1000?(len/1000)+' km':len+' m')+'<i style="width:'+(len*z).toFixed(0)+'px"></i>';
+}
+function go(t,ms){
+  cancelAnimationFrame(raf);
+  if(reduce||!ms){view.cx=t.cx;view.cy=t.cy;view.z=t.z;draw();return;}
+  var s={cx:view.cx,cy:view.cy,z:view.z},t0=performance.now(),ls=Math.log(s.z),lt=Math.log(t.z);
+  function step(n){var k=Math.min(1,(n-t0)/ms),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+    view.cx=s.cx+(t.cx-s.cx)*e;view.cy=s.cy+(t.cy-s.cy)*e;view.z=Math.exp(ls+(lt-ls)*e);draw();
+    if(k<1){raf=requestAnimationFrame(step);}}
+  raf=requestAnimationFrame(step);
+}
+function fitPts(ps,pad){
+  var minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
+  ps.forEach(function(p){minx=Math.min(minx,p.x);maxx=Math.max(maxx,p.x);miny=Math.min(miny,p.y);maxy=Math.max(maxy,p.y);});
+  var dx=Math.max(maxx-minx,300),dy=Math.max(maxy-miny,300),z=Math.min((W-2*pad)/dx,(H-2*pad)/dy);
+  return {cx:(minx+maxx)/2,cy:(miny+maxy)/2,z:Math.max(0.015,Math.min(z,0.6))};
+}
+function fitAll(ms){
+  var ps=C.seq.map(function(r){return pt(S[r.id]);});
+  if(st.saved){SAVED.forEach(function(s){ps.push({x:X(s.lon),y:Y(s.lat)});});}
+  go(fitPts(ps,40),ms);
+}
+function zoomAt(f,mx,my){
+  var wx=(mx-W/2)/view.z+view.cx,wy=(my-H/2)/view.z+view.cy;
+  view.z=Math.max(0.015,Math.min(2,view.z*f));
+  view.cx=wx-(mx-W/2)/view.z;view.cy=wy-(my-H/2)/view.z;draw();
+}
+
+/* ---------- 핀 ---------- */
+function buildPins(){
+  var g={},order=[];
+  C.seq.forEach(function(r,i){var s=S[r.id],k=pkey(s);if(!g[k]){g[k]={k:k,x:X(s.lon),y:Y(s.lat),ids:[],nums:[],name:s.short};order.push(g[k]);}g[k].ids.push(r.id);g[k].nums.push(i+1);});
+  groups=order;
+  el.pins.innerHTML='';pinEls=[];spEls=[];
+  groups.forEach(function(gr){
+    var b=document.createElement('button');b.type='button';b.className='pin';
+    b.innerHTML=gr.nums.join('·')+'<span class="tag"></span>';
+    b.querySelector('.tag').textContent=gr.name;
+    b.setAttribute('aria-label',gr.name);
+    b.addEventListener('click',function(){
+      var pos=gr.ids.indexOf(selId),next=gr.ids[(pos+1)%gr.ids.length];
+      select(next,true);
+    });
+    el.pins.appendChild(b);pinEls.push(b);
+  });
+  if(st.saved){
+    SAVED.forEach(function(s,si){
+      var b=document.createElement('button');b.type='button';b.className='sp';
+      b.innerHTML='<span class="tag"></span>';b.querySelector('.tag').textContent=s.name;
+      b.setAttribute('aria-label','저장한 장소 '+s.name);
+      b.addEventListener('click',function(){go({cx:X(s.lon),cy:Y(s.lat),z:0.2},600);});
+      el.pins.appendChild(b);spEls[si]=b;
+    });
+  }
+}
+
+/* ---------- 시간표 ---------- */
+function cardHtml(r,idx){
+  var s=S[r.id],num=r.on?(C.seq.indexOf(r)+1):'−';
+  var box=s.fixed?'<span class="chk fixed">고정</span>':'<label class="chk"><input type="checkbox" data-id="'+r.id+'" id="chk-'+r.id+'"'+(r.on?' checked':'')+'> 포함</label>';
+  if(!r.on){
+    return '<div class="stop off" data-id="'+r.id+'"><div class="tm"><b>제외</b></div><div><div class="ttl"><span class="n">'+num+'</span><h3>'+s.title+'</h3></div><p class="pl">'+s.place+'</p></div>'+box+'</div>';
+  }
+  var times='<div class="tm"><b>'+fmt(r.start)+'</b><small>~'+fmt(r.end)+'</small></div>';
+  return '<div class="stop" role="button" tabindex="0" data-id="'+r.id+'">'+times+
+   '<div><div class="ttl"><span class="n">'+num+'</span><h3>'+s.title+'</h3><span class="nowb">지금</span></div>'+
+   '<p class="pl">'+s.place+' · '+s.addr+'</p><p class="nt">'+s.note+'</p>'+
+   '<div class="act"><a href="'+kakaoSearch(s.q)+'" target="_blank" rel="noopener noreferrer">카카오맵 열기</a>'+
+   '<a href="'+kakaoTo(s)+'" target="_blank" rel="noopener noreferrer">내 위치에서 길찾기</a>'+
+   '<button type="button" class="here" data-k="'+pkey(s)+'" aria-pressed="false">여기 있어요</button></div></div>'+box+'</div>';
+}
+function legHtml(r){
+  var l=r.leg,txt=MODE[l.mode]+' 약 '+l.min+'분';
+  if(l.mode==='taxi'){txt+=' · 약 '+won(l.cost);}
+  if(l.mode==='metro'){txt+=' · 약 '+won(l.cost);}
+  return '<div class="leg"><button type="button" class="chip '+l.mode+'" data-leg="'+r.id+'">'+ICON[l.mode]+txt+'</button><small>'+fmt(r.legFrom)+' 출발</small></div>';
+}
+function renderList(){
+  var h='',prevOn=false;
+  C.rows.forEach(function(r){
+    h+='<li class="item">';
+    if(r.on&&r.leg){h+=legHtml(r);}
+    h+=cardHtml(r)+'</li>';
+  });
+  el.tl.innerHTML=h;
+  var slack=DEADLINE-C.arrival,per=Math.round(C.taxi/3);
+  var msg=slack>=0?('17:10 기준 '+slack+'분 여유예요. 열차 17:29까지 '+(TRAIN-C.arrival)+'분 남아요.'):('17:10보다 '+(-slack)+'분 늦어요. 일정을 하나 빼 보세요.');
+  el.sum.className='sum'+(slack<0?' warn':'');
+  el.sum.innerHTML='<b>송정역 도착 '+fmt(C.arrival)+'</b><span>'+msg+'</span><span>택시 합계 약 '+manwon(C.taxi)+' · 3명이면 1인 약 '+manwon(per)+'</span>';
+  markSel();refreshHere();
+}
+function markSel(){
+  Array.prototype.forEach.call(el.list.querySelectorAll('.stop'),function(c){
+    var id=c.getAttribute('data-id');
+    c.classList.toggle('sel',id===selId&&!c.classList.contains('off'));
+    c.classList.toggle('now',id===nowId&&!c.classList.contains('off'));
+  });
+  groups.forEach(function(g,gi){
+    pinEls[gi].classList.toggle('sel',g.ids.indexOf(selId)>=0);
+    pinEls[gi].classList.toggle('now',g.ids.indexOf(nowId)>=0);
+  });
+}
+function refreshHere(){
+  Array.prototype.forEach.call(el.list.querySelectorAll('.here'),function(b){var on=b.getAttribute('data-k')===st.me;b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'내 위치 해제':'여기 있어요';});
+}
+function select(id,scroll){
+  selId=id;markSel();draw();
+  var s=S[id],close=(id==='song'||id==='see'||id==='cafe'||id==='mkt');
+  go({cx:X(s.lon),cy:Y(s.lat),z:close?0.34:0.17},650);
+  if(scroll){var c=el.list.querySelector('.stop[data-id="'+id+'"]');if(c&&c.scrollIntoView){c.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});}}
+}
+
+/* ---------- 상태 저장 ---------- */
+var hot=window.claude&&window.claude.hot;
+function persist(){
+  try{localStorage.setItem('gj-state',JSON.stringify(st));}catch(e){}
+}
+if(hot&&hot.snapshot){hot.snapshot(function(){return {plan:st.plan,off:st.off,me:st.me,saved:st.saved,list:st.list};});}
+
+function refresh(fit,ms){
+  C=compute();
+  if(selId&&!C.seq.some(function(r){return r.id===selId;})){selId='';}
+  buildPins();renderList();updateWhen();draw();
+  if(fit){fitAll(ms||0);}
+  persist();
+}
+function applyChrome(){
+  el.app.classList.toggle('nolist',!st.list);
+  el.listbtn.setAttribute('aria-pressed',st.list?'true':'false');
+  el.listbtn.textContent=st.list?'일정표 숨기기':'일정표 보기';
+  el.layerbtn.setAttribute('aria-pressed',st.saved?'true':'false');
+  document.getElementById('tab1').setAttribute('aria-selected',st.plan==='1'?'true':'false');
+  document.getElementById('tab2').setAttribute('aria-selected',st.plan==='2'?'true':'false');
+}
+
+/* ---------- 이벤트 ---------- */
+el.list.addEventListener('change',function(e){
+  var cb=e.target.closest('input[data-id]');if(!cb)return;
+  var id=cb.getAttribute('data-id');
+  if(cb.checked){delete st.off[id];}else{st.off[id]=1;}
+  var top=el.list.scrollTop;
+  refresh(true,500);
+  el.list.scrollTop=top;
+});
+el.list.addEventListener('click',function(e){
+  if(e.target.closest('a')||e.target.closest('.chk'))return;
+  var hb=e.target.closest('.here');
+  if(hb){var k=hb.getAttribute('data-k');st.me=(st.me===k)?'':k;persist();refreshHere();draw();
+    if(st.me){var g=groups.filter(function(q){return q.k===st.me;})[0];if(g){go({cx:g.x,cy:g.y,z:Math.max(view.z,0.17)},500);}}updateWhen();return;}
+  var ch=e.target.closest('.chip');
+  if(ch){var id=ch.getAttribute('data-leg'),i=C.seq.map(function(r){return r.id;}).indexOf(id);
+    if(i>0){selId=id;markSel();draw();go(fitPts([pt(S[C.seq[i-1].id]),pt(S[id])],48),650);}return;}
+  var c=e.target.closest('.stop');
+  if(c&&!c.classList.contains('off')){select(c.getAttribute('data-id'),false);}
+});
+el.list.addEventListener('keydown',function(e){
+  if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('stop')){e.preventDefault();e.target.click();}
+});
+el.listbtn.addEventListener('click',function(){st.list=!st.list;applyChrome();persist();setTimeout(function(){measure();draw();fitAll(0);},30);});
+el.layerbtn.addEventListener('click',function(){
+  st.saved=!st.saved;applyChrome();persist();
+  if(st.saved&&!SAVED.length){
+    el.toast.textContent='네이버 저장 장소 목록이 아직 비어 있어요. 장소가 들어오면 이 버튼으로 켜고 끌 수 있어요.';
+    el.toast.style.display='block';
+    setTimeout(function(){el.toast.style.display='none';},4200);
+  }else{el.toast.style.display='none';}
+  buildPins();markSel();draw();if(SAVED.length){fitAll(500);}
+});
+function setPlan(k,fromHash){
+  st.plan=k;selId='';applyChrome();refresh(true,fromHash?0:500);el.list.scrollTop=0;
+  if(!fromHash){try{history.replaceState(null,'','#plan-'+k);}catch(e){}}
+}
+document.getElementById('tab1').addEventListener('click',function(){setPlan('1',false);});
+document.getElementById('tab2').addEventListener('click',function(){setPlan('2',false);});
+window.addEventListener('hashchange',function(){var m=/^#plan-([12])$/.exec(location.hash);if(m&&m[1]!==st.plan){setPlan(m[1],true);}});
+
+/* ---------- 지금 / D-day ---------- */
+function kst(){
+  var f=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),o={};
+  f.formatToParts(new Date()).forEach(function(x){o[x.type]=x.value;});
+  return {date:o.year+'-'+o.month+'-'+o.day,min:(+o.hour)*60+(+o.minute),y:+o.year,m:+o.month,d:+o.day};
+}
+function updateWhen(){
+  var n;try{n=kst();}catch(e){el.when.textContent='12/20';return;}
+  var diff=Math.round((Date.UTC(2026,11,20)-Date.UTC(n.y,n.m-1,n.d))/864e5),old=nowId;
+  nowId='';
+  if(n.date===DAY&&C){
+    C.seq.forEach(function(r){if(r.start<=n.min){nowId=r.id;}});
+    if(C.seq.length&&C.seq[C.seq.length-1].end<n.min){nowId='';}
+  }
+  el.when.className='when'+(nowId?' live':'');
+  if(diff>0){el.when.textContent='D-'+diff;}
+  else if(diff===0){el.when.textContent=nowId?'지금 '+S[nowId].short:'오늘';}
+  else{el.when.textContent='다녀온 일정';}
+  if(old!==nowId&&C){markSel();}
+}
+el.when.addEventListener('click',function(){
+  if(nowId){select(nowId,true);}else{selId='';markSel();draw();fitAll(500);}
+});
+
+/* ---------- 지도 조작 ---------- */
+var ptrs={};
+function rel(e){var r=el.map.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
+el.map.addEventListener('pointerdown',function(e){
+  if(e.target.closest('.pin,.sp,.ctl,.layerbtn'))return;
+  cancelAnimationFrame(raf);
+  try{el.map.setPointerCapture(e.pointerId);}catch(x){}
+  ptrs[e.pointerId]=rel(e);
+});
+el.map.addEventListener('pointermove',function(e){
+  if(!ptrs[e.pointerId])return;
+  var ids=Object.keys(ptrs),p=rel(e),old=ptrs[e.pointerId];
+  if(ids.length===1){view.cx-=(p.x-old.x)/view.z;view.cy-=(p.y-old.y)/view.z;ptrs[e.pointerId]=p;draw();}
+  else if(ids.length===2){
+    var oid=ids[0]==String(e.pointerId)?ids[1]:ids[0],o=ptrs[oid];
+    var d0=Math.hypot(old.x-o.x,old.y-o.y),d1=Math.hypot(p.x-o.x,p.y-o.y);
+    ptrs[e.pointerId]=p;
+    if(d0>0){zoomAt(d1/d0,(p.x+o.x)/2,(p.y+o.y)/2);}
+  }
+});
+function endPtr(e){delete ptrs[e.pointerId];}
+el.map.addEventListener('pointerup',endPtr);
+el.map.addEventListener('pointercancel',endPtr);
+el.map.addEventListener('wheel',function(e){e.preventDefault();var p=rel(e);zoomAt(Math.exp(-e.deltaY*0.0016),p.x,p.y);},{passive:false});
+document.getElementById('zin').addEventListener('click',function(){zoomAt(1.6,W/2,H/2);});
+document.getElementById('zout').addEventListener('click',function(){zoomAt(1/1.6,W/2,H/2);});
+document.getElementById('fit').addEventListener('click',function(){selId='';markSel();draw();fitAll(500);});
+function measure(){var r=el.map.getBoundingClientRect();if(r.width>0&&r.height>0){W=r.width;H=r.height;}}
+if(window.ResizeObserver){new ResizeObserver(function(){measure();draw();}).observe(el.map);}else{window.addEventListener('resize',function(){measure();draw();});}
+
+/* ---------- 시작 ---------- */
+function start(d){
+  var saved=null;
+  if(!d||(!d.plan&&!d.off)){try{saved=JSON.parse(localStorage.getItem('gj-state')||'null');}catch(e){}d=saved||{};}
+  if(d.plan==='1'||d.plan==='2'){st.plan=d.plan;}
+  if(d.off&&typeof d.off==='object'){st.off=d.off;}
+  if(typeof d.me==='string'){st.me=d.me;}
+  st.saved=!!d.saved;st.list=d.list!==false;
+  var m0=/^#plan-([12])$/.exec(location.hash);if(m0){st.plan=m0[1];}
+  applyChrome();measure();
+  refresh(true,0);
+  requestAnimationFrame(function(){measure();fitAll(0);if(nowId){select(nowId,false);}});
+  setInterval(updateWhen,30000);
+}
+if(hot&&hot.ready){hot.ready(start);}else{start({});}
+})();
+</script>
+</body>
+</html>
