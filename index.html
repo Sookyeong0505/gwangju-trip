@@ -11,10 +11,10 @@
 <style>
 :root{ /* layout: header, plan tabs, map on top, scrolling timetable below; desktop splits map | list; list can be hidden */
 --bg:#eef2f6;--surface:#fff;--ink:#16202b;--muted:#586675;--line:#d3dce6;--accent:#1456a6;--accent-weak:#d9e6f7;
---taxi:#8f4d00;--taxi-bg:#fdecd0;--metro:#0b7a4a;--metro-bg:#d6f0e3;--walk:#4d5967;--walk-bg:#e3e8ee;--map:#e5ecf2;--grid:#cdd8e3;--warn:#b42318;--warn-bg:#fde7e4;--saved:#0f8a5f;
+--taxi:#d96a00;--taxi-bg:#fdecd6;--metro:#0b8a4f;--metro-bg:#d6f0e3;--walk:#1a64d6;--walk-bg:#dce8fb;--map:#e5ecf2;--grid:#cdd8e3;--warn:#b42318;--warn-bg:#fde7e4;--saved:#0f8a5f;
 --f:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f161d;--surface:#18222c;--ink:#e8eef4;--muted:#9aa8b6;--line:#2b3947;--accent:#6aa7ee;--accent-weak:#1c3149;--taxi:#f0b565;--taxi-bg:#3a2a12;--metro:#5fd39b;--metro-bg:#12342a;--walk:#aab5c1;--walk-bg:#26313c;--map:#16212b;--grid:#24323f;--warn:#ff9b90;--warn-bg:#3d1b18;--saved:#4fd1a1;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f161d;--surface:#18222c;--ink:#e8eef4;--muted:#9aa8b6;--line:#2b3947;--accent:#6aa7ee;--accent-weak:#1c3149;--taxi:#f0b565;--taxi-bg:#3a2a12;--metro:#5fd39b;--metro-bg:#12342a;--walk:#aab5c1;--walk-bg:#26313c;--map:#16212b;--grid:#24323f;--warn:#ff9b90;--warn-bg:#3d1b18;--saved:#4fd1a1;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f161d;--surface:#18222c;--ink:#e8eef4;--muted:#9aa8b6;--line:#2b3947;--accent:#6aa7ee;--accent-weak:#1c3149;--taxi:#ff9a3c;--taxi-bg:#3a2a12;--metro:#5fd39b;--metro-bg:#12342a;--walk:#6aa7ee;--walk-bg:#1c3149;--map:#16212b;--grid:#24323f;--warn:#ff9b90;--warn-bg:#3d1b18;--saved:#4fd1a1;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f161d;--surface:#18222c;--ink:#e8eef4;--muted:#9aa8b6;--line:#2b3947;--accent:#6aa7ee;--accent-weak:#1c3149;--taxi:#ff9a3c;--taxi-bg:#3a2a12;--metro:#5fd39b;--metro-bg:#12342a;--walk:#6aa7ee;--walk-bg:#1c3149;--map:#16212b;--grid:#24323f;--warn:#ff9b90;--warn-bg:#3d1b18;--saved:#4fd1a1;color-scheme:dark}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--f);-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -122,9 +122,9 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f);-webkit-text-siz
     <button type="button" id="gps" aria-pressed="false" aria-label="내 위치 보기">내위치</button>
   </div>
   <div class="leg-key" aria-hidden="true">
-    <span><svg viewBox="0 0 20 6"><line x1="0" y1="3" x2="20" y2="3" stroke="var(--taxi)" stroke-width="2.5" stroke-dasharray="6 4"/></svg>택시</span>
+    <span><svg viewBox="0 0 20 6"><line x1="0" y1="3" x2="20" y2="3" stroke="var(--taxi)" stroke-width="3.5"/></svg>택시</span>
     <span><svg viewBox="0 0 20 6"><line x1="0" y1="3" x2="20" y2="3" stroke="var(--metro)" stroke-width="3.5"/></svg>지하철</span>
-    <span><svg viewBox="0 0 20 6"><line x1="1" y1="3" x2="19" y2="3" stroke="var(--walk)" stroke-width="2.5" stroke-dasharray="1 4" stroke-linecap="round"/></svg>도보</span>
+    <span><svg viewBox="0 0 20 6"><line x1="1" y1="3" x2="19" y2="3" stroke="var(--walk)" stroke-width="3.5" stroke-linecap="round"/></svg>도보</span>
     <span class="approx">약식 지도, 위치는 대략</span>
   </div>
   <div class="scale" id="scale"></div>
@@ -153,7 +153,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f);-webkit-text-siz
 .ttl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-right:64px}
 .ttl h3{margin:0;font-size:16px;line-height:1.3;font-weight:700}
 .n{flex:none;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--accent);color:#fff;font:700 12px/22px var(--f);text-align:center;box-sizing:border-box}
-.stop.off .n{background:var(--walk)}
+.stop.off .n{background:#8a96a3}
 .nowb{display:none;font-size:11px;font-weight:700;color:#fff;background:var(--accent);padding:2px 7px;border-radius:999px}
 .stop.now .nowb{display:inline-block}
 .chk{position:absolute;top:10px;right:10px;display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);cursor:pointer;padding:4px 2px}
@@ -299,7 +299,7 @@ function draw(){
   var seq=C?C.seq:[];
   for(i=1;i<seq.length;i++){
     var a=pt(S[seq[i-1].id]),b=pt(S[seq[i].id]),m=seq[i].leg.mode,pa=proj(a.x,a.y),pb=proj(b.x,b.y);
-    var sty=m==='taxi'?'stroke="var(--taxi)" stroke-width="3" stroke-dasharray="8 6"':m==='metro'?'stroke="var(--metro)" stroke-width="4.5"':'stroke="var(--walk)" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"';
+    var sty=m==='taxi'?'stroke="var(--taxi)" stroke-width="4" stroke-linecap="round"':m==='metro'?'stroke="var(--metro)" stroke-width="4.5" stroke-linecap="round"':'stroke="var(--walk)" stroke-width="4" stroke-linecap="round"';
     var hit=selId&&(seq[i].id===selId||seq[i-1].id===selId);
     out+='<line x1="'+pa[0]+'" y1="'+pa[1]+'" x2="'+pb[0]+'" y2="'+pb[1]+'" '+sty+' opacity="'+((!selId||hit)?1:.45)+'"/>';
   }
@@ -597,7 +597,7 @@ function kkLines(){
   for(i=1;i<seq.length;i++){
     var a=S[seq[i-1].id],b=S[seq[i].id],m=seq[i].leg.mode;
     var hit=selId&&(seq[i].id===selId||seq[i-1].id===selId);
-    var pl=new kakao.maps.Polyline({path:legPath(seq[i-1].id,seq[i].id,m),strokeWeight:m==='metro'?6:5,strokeColor:cv(m==='taxi'?'--taxi':m==='metro'?'--metro':'--walk'),strokeOpacity:(!selId||hit)?0.95:0.45,strokeStyle:m==='walk'?'shortdot':'solid'});
+    var pl=new kakao.maps.Polyline({path:legPath(seq[i-1].id,seq[i].id,m),strokeWeight:m==='metro'?6:5,strokeColor:cv(m==='taxi'?'--taxi':m==='metro'?'--metro':'--walk'),strokeOpacity:(!selId||hit)?0.95:0.45,strokeStyle:'solid'});
     pl.setMap(KK.map);KK.lines.push(pl);
   }
 }
