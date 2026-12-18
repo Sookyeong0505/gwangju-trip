@@ -587,14 +587,17 @@ function initKK(){
     map.relayout();
     refresh(true,0);
     if(nowId){select(nowId,false);}
-  }catch(e){KK=null;el.map.classList.remove('kk');el.app.classList.remove('kk');}
+  }catch(e){KK=null;el.map.classList.remove('kk');el.app.classList.remove('kk');kkFail('초기화 오류: '+(e&&e.message?e.message:e));}
 }
+function kkFail(why){toast('카카오 지도를 불러오지 못해 약식 지도로 보여요. ('+why+')');try{console.error('kakao map',why);}catch(x){}}
 function loadKakao(){
   if(window.kakao&&window.kakao.maps&&window.kakao.maps.load){window.kakao.maps.load(initKK);return;}
   var sc=document.createElement('script');
   sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+KEY+'&autoload=false';
   sc.async=true;
-  sc.onload=function(){try{window.kakao.maps.load(initKK);}catch(e){}};
+  sc.onload=function(){try{window.kakao.maps.load(initKK);}catch(e){kkFail('SDK 오류: '+e.message);}};
+  sc.onerror=function(){kkFail('SDK 스크립트 로드 실패');};
+  setTimeout(function(){if(!KK){kkFail('시간 초과');}},8000);
   document.head.appendChild(sc);
 }
 
